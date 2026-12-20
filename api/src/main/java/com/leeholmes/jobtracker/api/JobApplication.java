@@ -19,6 +19,8 @@ public class JobApplication {
   private String recruiterName;
   private String recruiterEmail;
   private String notes;
+  private String resumeKey;
+  private String resumeFileName;
 
   @DynamoDbPartitionKey
   public String getUserId() {
@@ -124,5 +126,21 @@ public class JobApplication {
 
   public void setNotes(String notes) {
     this.notes = notes;
+  }
+
+  public String getResumeKey() {
+    return resumeKey;
+  }
+
+  public void setResumeKey(String resumeKey) {
+    this.resumeKey = resumeKey;
+  }
+
+  public String getResumeFileName() {
+    return resumeFileName;
+  }
+
+  public void setResumeFileName(String resumeFileName) {
+    this.resumeFileName = resumeFileName;
   }
 }

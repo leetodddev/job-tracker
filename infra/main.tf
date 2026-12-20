@@ -31,3 +31,14 @@ resource "aws_s3_bucket_versioning" "resumes" {
     status = "Enabled"
   }
 }
+
+resource "aws_s3_bucket_cors_configuration" "resumes" {
+  bucket = aws_s3_bucket.resumes.id
+
+  cors_rule {
+    allowed_methods = ["PUT", "GET"]
+    allowed_origins = ["http://localhost:5173"]
+    allowed_headers = ["*"]
+    max_age_seconds = 300
+  }
+}
