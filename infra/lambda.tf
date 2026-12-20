@@ -71,6 +71,8 @@ resource "aws_lambda_permission" "url_invoke_url" {
   function_name          = aws_lambda_function.api.function_name
   principal              = "*"
   function_url_auth_type = "NONE"
+
+  depends_on = [aws_lambda_function_url.api]
 }
 
 resource "aws_lambda_permission" "url_invoke_function" {
@@ -79,6 +81,8 @@ resource "aws_lambda_permission" "url_invoke_function" {
   function_name            = aws_lambda_function.api.function_name
   principal                = "*"
   invoked_via_function_url = true
+
+  depends_on = [aws_lambda_permission.url_invoke_url]
 }
 
 output "api_url" {
