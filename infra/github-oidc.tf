@@ -21,7 +21,7 @@ data "aws_iam_policy_document" "github_trust" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:leetodddev/job-tracker:ref:refs/heads/main"]
+      values   = ["repo:leetodddev/job-tracker:*"]
     }
   }
 }
