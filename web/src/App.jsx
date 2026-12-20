@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Applications from "./pages/Applications";
 import AddApplication from "./pages/AddApplication";
+import JobDetail from "./pages/JobDetail";
 
 export default function App() {
   return (
@@ -14,6 +15,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Applications />} />
         <Route path="/add" element={<AddApplication />} />
+        <Route path="/jobs/:id" element={<JobDetail />} />
+        <Route path="/edit/:id" element={<AddApplication />} />
       </Routes>
     </BrowserRouter>
   );

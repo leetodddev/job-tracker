@@ -68,7 +68,7 @@ export default function Applications() {
             <tbody>
               {rows.map((a) => (
                 <tr key={a.jobId}>
-                  <td><div className="role">{a.title}</div><div className="company">{a.company}</div></td>
+                  <td><Link to={`/jobs/${a.jobId}`} className="role">{a.title}</Link><div className="company">{a.company}</div></td>
                   <td>{fmt(a.dateApplied)}</td>
                   <td>{fmt(a.lastStatusUpdate)}</td>
                   <td><span className={`badge ${a.status.toLowerCase()}`}>{a.status}</span></td>

@@ -1,18 +1,36 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { createApplication } from "../api";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { createApplication, getApplication, updateApplication } from "../api";
 
 const STATUSES = ["Applied", "Interviewing", "Offer", "Rejected", "Ghosted"];
+const EMPTY = {
+  company: "", title: "", location: "", postingUrl: "", payLow: "", payHigh: "",
+  dateApplied: new Date().toISOString().slice(0, 10), status: "Applied",
+  recruiterName: "", recruiterEmail: "", notes: "",
+};
 
 export default function AddApplication() {
+  const { id } = useParams();
+  const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
-  const [form, setForm] = useState({
-    company: "", title: "", location: "", postingUrl: "",
-    payLow: "", payHigh: "", dateApplied: new Date().toISOString().slice(0, 10),
-    status: "Applied", recruiterName: "", recruiterEmail: "", notes: "",
-  });
+
+  useEffect(() => {
+    if (!isEdit) return;
+    getApplication(id)
+      .then((a) => {
+        const [payLow = "", payHigh = ""] = (a.payRange || "").split(" – ");
+        setForm({
+          company: a.company || "", title: a.title || "", location: a.location || "",
+          postingUrl: a.postingUrl || "", payLow, payHigh, dateApplied: a.dateApplied || "",
+          status: a.status || "Applied", recruiterName: a.recruiterName || "",
+          recruiterEmail: a.recruiterEmail || "", notes: a.notes || "",
+        });
+      })
+      .catch((e) => setError(e.message));
+  }, [id, isEdit]);
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
@@ -29,20 +47,27 @@ export default function AddApplication() {
     setSaving(true);
     setError(null);
     try {
-      await createApplication(body);
-      navigate("/");
+      if (isEdit) {
+        await updateApplication(id, body);
+        navigate(`/jobs/${id}`);
+      } else {
+        await createApplication(body);
+        navigate("/");
+      }
     } catch (err) {
       setError(err.message);
       setSaving(false);
     }
   }
 
+  const backTo = isEdit ? `/jobs/${id}` : "/";
+
   return (
     <main className="page narrow">
-      <Link to="/" className="back">‹ All applications</Link>
+      <Link to={backTo} className="back">‹ {isEdit ? "Back to job details" : "All applications"}</Link>
       <div className="page-title">
-        <h1>Add application</h1>
-        <p>Fields marked * are required.</p>
+        <h1>{isEdit ? "Edit application" : "Add application"}</h1>
+        <p>{isEdit ? `${form.title} · ${form.company}` : "Fields marked * are required."}</p>
       </div>
 
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -87,8 +112,8 @@ export default function AddApplication() {
         {error && <div className="form-error">{error}</div>}
 
         <div className="actions">
-          <Link to="/" className="btn-ghost">Cancel</Link>
-          <button type="submit" className="btn" disabled={saving}>{saving ? "Saving…" : "Add application"}</button>
+          <Link to={backTo} className="btn-ghost">Cancel</Link>
+          <button type="submit" className="btn" disabled={saving}>{saving ? "Saving…" : isEdit ? "Save changes" : "Add application"}</button>
         </div>
       </form>
     </main>
