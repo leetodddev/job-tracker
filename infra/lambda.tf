@@ -88,3 +88,15 @@ resource "aws_lambda_permission" "url_invoke_function" {
 output "api_url" {
   value = aws_lambda_function_url.api.function_url
 }
+
+resource "aws_lambda_function_url" "api" {
+  function_name      = aws_lambda_function.api.function_name
+  authorization_type = "NONE"
+
+  cors {
+    allow_origins = ["http://localhost:5173"]
+    allow_methods = ["*"]
+    allow_headers = ["content-type"]
+    max_age       = 300
+  }
+}
