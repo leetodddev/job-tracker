@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Applications from "./pages/Applications";
+import AddApplication from "./pages/AddApplication";
 
 export default function App() {
   return (
@@ -12,6 +13,7 @@ export default function App() {
       </header>
       <Routes>
         <Route path="/" element={<Applications />} />
+        <Route path="/add" element={<AddApplication />} />
       </Routes>
     </BrowserRouter>
   );

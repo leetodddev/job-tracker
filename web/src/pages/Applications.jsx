@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { listApplications } from "../api";
 
 const FILTERS = ["All", "Applied", "Interviewing", "Offer", "Rejected", "Ghosted"];
@@ -38,7 +39,7 @@ export default function Applications() {
           <h1>Welcome back, Lee</h1>
           <p>{due ? `You have ${due} application${due > 1 ? "s" : ""} that need a follow-up.` : "You're all caught up."}</p>
         </div>
-        <button className="btn">+ Add application</button>
+        <Link to="/add" className="btn">+ Add application</Link>
       </section>
 
       <section className="stats">
