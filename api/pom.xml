@@ -55,6 +55,13 @@
     	<artifactId>aws-serverless-java-container-springboot4</artifactId>
     	<version>3.0.2</version>
 		</dependency>
+
+
+		<dependency>
+    	<groupId>software.amazon.awssdk</groupId>
+    	<artifactId>dynamodb-enhanced</artifactId>
+    	<version>2.31.0</version>
+		</dependency>
 	</dependencies>
 
 	<build>
