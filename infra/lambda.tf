@@ -91,7 +91,7 @@ resource "aws_lambda_function_url" "api" {
   cors {
     allow_origins = ["http://localhost:5173"]
     allow_methods = ["*"]
-    allow_headers = ["content-type"]
+    allow_headers = ["content-type", "authorization"]
     max_age       = 300
   }
 }
