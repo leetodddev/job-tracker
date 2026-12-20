@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { listApplications } from "../api";
+import { useAuth } from "../auth";
 
 const FILTERS = ["All", "Applied", "Interviewing", "Offer", "Rejected", "Ghosted"];
 
@@ -20,6 +21,8 @@ export default function Applications() {
   const [filter, setFilter] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { user } = useAuth();
+  
 
   useEffect(() => {
     listApplications().then(setApps).catch((e) => setError(e.message)).finally(() => setLoading(false));
@@ -36,7 +39,7 @@ export default function Applications() {
     <main className="page">
       <section className="welcome">
         <div>
-          <h1>Welcome back, Lee</h1>
+          <h1>Welcome back, {user?.name?.split(" ")[0]}</h1>
           <p>{due ? `You have ${due} application${due > 1 ? "s" : ""} that need a follow-up.` : "You're all caught up."}</p>
         </div>
         <Link to="/add" className="btn">+ Add application</Link>
