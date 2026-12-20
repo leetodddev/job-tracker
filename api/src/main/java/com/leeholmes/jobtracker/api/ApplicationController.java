@@ -47,4 +47,43 @@ public class ApplicationController {
     JobApplication app = table.getItem(Key.builder().partitionValue(USER_ID).sortValue(jobId).build());
     return app == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(app);
   }
+
+  @PutMapping("/{jobId}")
+  public ResponseEntity<JobApplication> update(@PathVariable String jobId, @RequestBody JobApplication changes) {
+    JobApplication app = table.getItem(Key.builder().partitionValue(USER_ID).sortValue(jobId).build());
+    if (app == null)
+      return ResponseEntity.notFound().build();
+
+    if (changes.getStatus() != null && !changes.getStatus().equals(app.getStatus())) {
+      app.setStatus(changes.getStatus());
+      app.setLastStatusUpdate(LocalDate.now().toString());
+    }
+    if (changes.getCompany() != null)
+      app.setCompany(changes.getCompany());
+    if (changes.getTitle() != null)
+      app.setTitle(changes.getTitle());
+    if (changes.getLocation() != null)
+      app.setLocation(changes.getLocation());
+    if (changes.getPostingUrl() != null)
+      app.setPostingUrl(changes.getPostingUrl());
+    if (changes.getPayRange() != null)
+      app.setPayRange(changes.getPayRange());
+    if (changes.getDateApplied() != null)
+      app.setDateApplied(changes.getDateApplied());
+    if (changes.getRecruiterName() != null)
+      app.setRecruiterName(changes.getRecruiterName());
+    if (changes.getRecruiterEmail() != null)
+      app.setRecruiterEmail(changes.getRecruiterEmail());
+    if (changes.getNotes() != null)
+      app.setNotes(changes.getNotes());
+
+    table.putItem(app);
+    return ResponseEntity.ok(app);
+  }
+
+  @DeleteMapping("/{jobId}")
+  public ResponseEntity<Void> delete(@PathVariable String jobId) {
+    JobApplication removed = table.deleteItem(Key.builder().partitionValue(USER_ID).sortValue(jobId).build());
+    return removed == null ? ResponseEntity.notFound().build() : ResponseEntity.noContent().build();
+  }
 }
