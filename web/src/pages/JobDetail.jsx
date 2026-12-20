@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { getApplication, updateApplication, deleteApplication } from "../api";
+import { getApplication, updateApplication, deleteApplication, getResumeUrl, uploadResume, checkResume } from "../api";
 
 const STATUSES = ["Applied", "Interviewing", "Offer", "Rejected", "Ghosted"];
 const fmt = (d) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
@@ -34,6 +34,28 @@ export default function JobDetail() {
     await deleteApplication(id);
     navigate("/");
   }
+
+  async function viewResume() {
+  const tab = window.open("", "_blank");
+  const { url } = await getResumeUrl(id);
+  tab.location = url;
+}
+
+async function replaceResume(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const problem = checkResume(file);
+  if (problem) return setError(problem);
+  setSaving(true);
+  try {
+    await uploadResume(id, file);
+    setApp(await getApplication(id));
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setSaving(false);
+  }
+}
 
   if (error) return <main className="page"><Link to="/" className="back">‹ All applications</Link><div className="empty">Something went wrong: {error}</div></main>;
   if (!app) return <main className="page"><div className="empty">Loading…</div></main>;
@@ -94,6 +116,19 @@ export default function JobDetail() {
             <div className="v">{app.recruiterName || "—"}</div>
             {app.recruiterEmail && <a href={`mailto:${app.recruiterEmail}`}>{app.recruiterEmail}</a>}
           </section>
+
+          <section className="form-card info">
+          <h2>Resume sent</h2>
+          {app.resumeFileName ? <div className="v">{app.resumeFileName}</div> : <p className="notes">No resume uploaded.</p>}
+          <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+            {app.resumeFileName && <button className="btn-ghost" onClick={viewResume}>View</button>}
+            <label className="btn-ghost" style={{ cursor: "pointer" }}>
+              {saving ? "Uploading…" : app.resumeFileName ? "Replace" : "Upload"}
+              <input type="file" accept=".pdf,.doc,.docx" hidden onChange={replaceResume} />
+            </label>
+          </div>
+        </section>
+        
           <button className="btn-danger" onClick={handleDelete}>Delete application</button>
         </aside>
       </div>

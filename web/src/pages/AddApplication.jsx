@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { createApplication, getApplication, updateApplication } from "../api";
+import { createApplication, getApplication, updateApplication, uploadResume, checkResume } from "../api";
 
 const STATUSES = ["Applied", "Interviewing", "Offer", "Rejected", "Ghosted"];
 const EMPTY = {
@@ -16,6 +16,7 @@ export default function AddApplication() {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [resume, setResume] = useState(null);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -47,14 +48,16 @@ export default function AddApplication() {
     setSaving(true);
     setError(null);
     try {
-      if (isEdit) {
-        await updateApplication(id, body);
-        navigate(`/jobs/${id}`);
-      } else {
-        await createApplication(body);
-        navigate("/");
-      }
-    } catch (err) {
+    if (isEdit) {
+      await updateApplication(id, body);
+      if (resume) await uploadResume(id, resume);
+      navigate(`/jobs/${id}`);
+    } else {
+      const created = await createApplication(body);
+      if (resume) await uploadResume(created.jobId, resume);
+      navigate("/");
+    }
+  } catch (err) {
       setError(err.message);
       setSaving(false);
     }
@@ -102,6 +105,23 @@ export default function AddApplication() {
             <label className="field">Email<input type="email" value={form.recruiterEmail} onChange={set("recruiterEmail")} placeholder="name@company.com" /></label>
           </div>
         </section>
+
+        <section className="form-card">
+        <h2>Resume sent</h2>
+        <label className="field">Upload the exact resume you sent (PDF or Word, up to 5 MB)
+          <input
+            type="file"
+            accept=".pdf,.doc,.docx"
+            style={{ height: "auto", padding: 12 }}
+            onChange={(e) => {
+              const file = e.target.files[0];
+              const problem = file && checkResume(file);
+              setError(problem || null);
+              setResume(problem ? null : file);
+            }}
+          />
+        </label>
+      </section>
 
         <section className="form-card">
           <label className="field full">Notes
