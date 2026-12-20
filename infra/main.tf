@@ -7,7 +7,7 @@ terraform {
     encrypt      = true
     use_lockfile = true
   }
-  
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -22,4 +22,12 @@ provider "aws" {
 
 resource "aws_s3_bucket" "resumes" {
   bucket = "lee-job-tracker-resumes-342776051803"
+}
+
+resource "aws_s3_bucket_versioning" "resumes" {
+  bucket = aws_s3_bucket.resumes.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
 }
