@@ -2,6 +2,8 @@ package com.leeholmes.jobtracker.api;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
@@ -15,17 +17,20 @@ import java.util.UUID;
 @RequestMapping("/api/applications")
 public class ApplicationController {
 
-  private static final String USER_ID = "demo-user";
   private final DynamoDbTable<JobApplication> table;
 
   public ApplicationController(DynamoDbTable<JobApplication> table) {
     this.table = table;
   }
 
+  private Key key(String userId, String jobId) {
+    return Key.builder().partitionValue(userId).sortValue(jobId).build();
+  }
+
   @PostMapping
-  public ResponseEntity<JobApplication> create(@RequestBody JobApplication app) {
+  public ResponseEntity<JobApplication> create(@AuthenticationPrincipal Jwt jwt, @RequestBody JobApplication app) {
     String today = LocalDate.now().toString();
-    app.setUserId(USER_ID);
+    app.setUserId(jwt.getSubject());
     app.setJobId(UUID.randomUUID().toString());
     if (app.getStatus() == null)
       app.setStatus("Applied");
@@ -37,20 +42,21 @@ public class ApplicationController {
   }
 
   @GetMapping
-  public List<JobApplication> list() {
-    QueryConditional byUser = QueryConditional.keyEqualTo(k -> k.partitionValue(USER_ID));
+  public List<JobApplication> list(@AuthenticationPrincipal Jwt jwt) {
+    QueryConditional byUser = QueryConditional.keyEqualTo(k -> k.partitionValue(jwt.getSubject()));
     return table.query(byUser).items().stream().toList();
   }
 
   @GetMapping("/{jobId}")
-  public ResponseEntity<JobApplication> get(@PathVariable String jobId) {
-    JobApplication app = table.getItem(Key.builder().partitionValue(USER_ID).sortValue(jobId).build());
+  public ResponseEntity<JobApplication> get(@AuthenticationPrincipal Jwt jwt, @PathVariable String jobId) {
+    JobApplication app = table.getItem(key(jwt.getSubject(), jobId));
     return app == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(app);
   }
 
   @PutMapping("/{jobId}")
-  public ResponseEntity<JobApplication> update(@PathVariable String jobId, @RequestBody JobApplication changes) {
-    JobApplication app = table.getItem(Key.builder().partitionValue(USER_ID).sortValue(jobId).build());
+  public ResponseEntity<JobApplication> update(@AuthenticationPrincipal Jwt jwt, @PathVariable String jobId,
+      @RequestBody JobApplication changes) {
+    JobApplication app = table.getItem(key(jwt.getSubject(), jobId));
     if (app == null)
       return ResponseEntity.notFound().build();
 
@@ -82,8 +88,8 @@ public class ApplicationController {
   }
 
   @DeleteMapping("/{jobId}")
-  public ResponseEntity<Void> delete(@PathVariable String jobId) {
-    JobApplication removed = table.deleteItem(Key.builder().partitionValue(USER_ID).sortValue(jobId).build());
+  public ResponseEntity<Void> delete(@AuthenticationPrincipal Jwt jwt, @PathVariable String jobId) {
+    JobApplication removed = table.deleteItem(key(jwt.getSubject(), jobId));
     return removed == null ? ResponseEntity.notFound().build() : ResponseEntity.noContent().build();
   }
 }
